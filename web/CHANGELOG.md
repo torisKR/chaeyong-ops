@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.11.0](https://github.com/torisKR/chaeyong-ops/compare/web-v0.10.0...web-v0.11.0) (2026-12-02)
+
+
+### Features
+
+* 지원 서류 작성과 채용 공고 검색 개선 ([14ade8d](https://github.com/torisKR/chaeyong-ops/commit/14ade8d64ab3b9d8fea18af6927f853c834797b9))
+* 한국형 구직 파이프인 채용옵스 초기 릴리스 ([2c90c53](https://github.com/torisKR/chaeyong-ops/commit/2c90c535d3631256453942cf3eea30b9c51da613))
+
+
+### Bug Fixes
+
+* 브라우저 내부망 접근과 로컬 대시보드 보안 강화 ([7b58d75](https://github.com/torisKR/chaeyong-ops/commit/7b58d75ecf686cb27181218c95cb9c8143e8eb4d))
+
 ## [0.10.0](https://github.com/career-ops-hq/career-ops/compare/web-v0.9.0...web-v0.10.0) (2026-09-03)
 
 
