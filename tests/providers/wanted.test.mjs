@@ -19,7 +19,7 @@ if (wanted.id === 'wanted') pass('wanted.id is "wanted"');
 else fail(`wanted.id is ${JSON.stringify(wanted.id)}`);
 
 const url = buildWantedApiUrl('백엔드', 20, 0);
-if (url.includes('keyword=') && url.startsWith('https://www.wanted.co.kr/api/v4/jobs')) {
+if (new URL(url).searchParams.get('query') === '백엔드' && url.startsWith('https://www.wanted.co.kr/api/v4/search')) {
   pass('buildWantedApiUrl builds expected API URL');
 } else {
   fail(`buildWantedApiUrl = ${url}`);
@@ -67,7 +67,7 @@ if (isCloudFrontBody('Error from CloudFront') && !isCloudFrontBody('{"data":[]}'
 }
 
 const okPayload = {
-  data: [{ id: 99, position: 'NestJS 백엔드', company: { name: 'Acme' }, address: { location: '서울' } }],
+  data: { jobs: [{ id: 99, position: 'NestJS 백엔드', company: { name: 'Acme' }, address: { location: '서울' } }] },
   links: {},
 };
 

@@ -72,10 +72,14 @@ node scan.mjs
 
 | 보드 | 기본 `enabled` | 비고 |
 |------|----------------|------|
-| **원티드** (백엔드, 풀스택, NestJS, Node.js, TypeScript) | `true` | 공개 JSON `GET /api/v4/jobs` |
+| **원티드** (백엔드, 풀스택, NestJS, Node.js, TypeScript) | `true` | 공개 검색 JSON `GET /api/v4/search?query=...&result_items=jobs` |
 | 사람인 | `false` | 이용약관·robots.txt 확인 후 `true` |
 | 잡코리아 | `false` | 이용약관·robots.txt 확인 후 `true` |
 | 리멤버 | `false` | HTML stub. Cloudflare 우회 없음 |
+
+로컬 Next.js 화면의 홈 또는 Pipeline에서 **포털 공고 새로고침**을 누르면
+동일한 `scan.mjs`를 실행해 새 공고를 공고함에 추가합니다. AI 호출은 없으며,
+수집된 공고는 실제 지원 기록과 별도로 표시됩니다. 이미 수집한 URL은 다시 추가하지 않습니다.
 
 원티드만 빠르게:
 

@@ -11,8 +11,9 @@
 //     max_pages: 5
 //     enabled: true
 //
-// Uses GET /api/v4/jobs (country=kr, job_sort=job.latest_order). The API is
-// Wanted's own listing interface; this provider only reads public listings.
+// Keyword searches use GET /api/v4/search?query=...&result_items=jobs.
+// /api/v4/jobs ignores keyword and is only used for an unfiltered listing.
+// Both are Wanted public interfaces (country=kr, job_sort=job.latest_order).
 // Official OpenAPI keys are optional and not required for this endpoint.
 // Respect Wanted's terms of service before enabling in production.
 //
@@ -40,7 +41,7 @@ const USER_AGENT_FALLBACKS = [BROWSER_LIKE_USER_AGENT, MACOS_BROWSER_LIKE_USER_A
 
 /** Thrown when CloudFront/WAF blocks the public listing GET. Keep in sync with tests. */
 export const CLOUDFRONT_MESSAGE =
-  'wanted: HTTP 403 from CloudFront/WAF on GET /api/v4/jobs. ' +
+  'wanted: HTTP 403 from CloudFront/WAF on the public jobs/search API. ' +
   'Datacenter and some cloud IPs are blocked even with a browser User-Agent. ' +
   'This provider does not circumvent bot protection. ' +
   'Retry from a residential/home network: node scan.mjs --company "Wanted — 백엔드". ' +
@@ -118,8 +119,12 @@ export function buildWantedApiUrl(keyword, limit, offset) {
     limit: String(limit),
     offset: String(offset),
   });
-  if (keyword) params.set('keyword', keyword);
-  const url = `${SITE_ORIGIN}/api/v4/jobs?${params}`;
+  if (keyword) {
+    params.set('query', keyword);
+    params.set('result_items', 'jobs');
+  }
+  const endpoint = keyword ? 'search' : 'jobs';
+  const url = `${SITE_ORIGIN}/api/v4/${endpoint}?${params}`;
   assertWantedUrl(url);
   return url;
 }
@@ -196,10 +201,10 @@ export default {
       const offset = page * DEFAULT_LIMIT;
       const url = buildWantedApiUrl(keyword, DEFAULT_LIMIT, offset);
       const json = await fetchWantedJson(ctx, url);
-      const rows = json?.data;
+      const rows = keyword ? json?.data?.jobs : json?.data;
       if (!Array.isArray(rows)) {
         throw new Error(
-          `wanted: unexpected API response on page ${page + 1} — expected { data: [...] }, got keys: [${json ? Object.keys(json).join(', ') : 'null'}]`,
+          `wanted: unexpected API response on page ${page + 1} — expected ${keyword ? '{ data: { jobs: [...] } }' : '{ data: [...] }'}, got keys: [${json ? Object.keys(json).join(', ') : 'null'}]`,
         );
       }
       if (rows.length === 0) break;

@@ -190,6 +190,13 @@ plan/
 # Web — runtime cache/history the dashboard writes locally; nothing here is tracked.
 .career-ops-web/
 
+# Offline document records and artifacts, including data roots nested in this checkout.
+**/config/profile.yml
+**/config/.profile-*.tmp
+**/output/documents/
+**/data/document-locks/
+**/documents/images/
+
 # Upgrade-test fixtures are fictional system-layer data, never user data
 # (see DATA_CONTRACT.md). Re-include them past the unanchored user-layer
 # patterns above (cv.md, portals.yml).

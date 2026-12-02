@@ -90,7 +90,7 @@ job_boards:
     searchKeywords: "백엔드"
     max_pages: 5
     enabled: true
-    notes: "GET /api/v4/jobs — 공개 목록 API. 이용약관 확인 필요."
+    notes: "GET /api/v4/search?query= — 공개 검색 API. 이용약관 확인 필요."
 
   - name: Wanted — 풀스택
     provider: wanted

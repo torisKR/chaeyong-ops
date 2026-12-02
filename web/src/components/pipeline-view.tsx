@@ -10,6 +10,7 @@ import { CompanyLogo } from "@/components/company-logo";
 import { canonStatus, scoreNum, scoreTone, statusDot } from "@/lib/format";
 import { InboxTriage } from "@/components/inbox/inbox-triage";
 import { cn } from "@/lib/cn";
+import { PortalScanButton } from "@/components/portal-scan-button";
 import { companyPresentation, companySearchText } from "@/lib/company-presentation.mjs";
 
 // INBOX (the triage queue) is the default tab; the rest filter the tracker.
@@ -143,6 +144,8 @@ export function PipelineView({
         )}
       </div>
 
+      <div className="mt-4 flex flex-wrap gap-3"><PortalScanButton /><Link href="/pipeline?tab=ALL" className="inline-flex min-h-[44px] items-center rounded-full border border-border px-4 py-2 text-sm">지원 현황 {applications.length}건 보기</Link></div>
+
       {/* tabs */}
       <div className="mt-6 flex flex-wrap gap-1 border-b border-border">
         {TABS.map((t) => {
@@ -249,8 +252,8 @@ export function PipelineView({
         </div>
       ) : (
         <div className="mt-4 rounded-2xl border border-dashed border-border bg-surface/30 px-6 py-12 text-center">
-          <p className="font-display text-lg">No matches</p>
-          <p className="mx-auto mt-1 max-w-sm text-sm text-muted">Try a different tab or clear the search.</p>
+          <p className="font-display text-lg">{applications.length===0?"등록된 지원 내역이 없습니다":"No matches"}</p>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-muted">{applications.length===0?"공고 수집과 Save는 실제 지원을 뜻하지 않습니다. 지원 이력을 등록하면 진행 상태가 표시됩니다.":"Try a different tab or clear the search."}</p>
         </div>
       )}
     </div>

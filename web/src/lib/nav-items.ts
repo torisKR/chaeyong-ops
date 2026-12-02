@@ -17,6 +17,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/followups", label: "Follow-ups", icon: Send },
   { href: "/portals", label: "Portals", icon: Radar },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/documents", label: "문서 만들기", icon: FileText },
   { href: "/cv", label: "CV", icon: FileText },
   { href: "/config", label: "Config", icon: Settings },
 ];

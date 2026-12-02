@@ -1093,7 +1093,8 @@ function countRenderedPdfPages(pdfBuffer) {
  */
 export function workspaceRelativeManifestPath(pathValue, rootDir = currentWorkspaceRoot()) {
   if (!pathValue) return '';
-  const rel = relative(rootDir, resolve(pathValue));
+  let rel;
+  try { rel = relative(realpathSync(rootDir), canonicalOutputPath(pathValue)); } catch { return ''; }
   if (rel === '' || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) return '';
   return rel.split(sep).join('/');
 }
@@ -1119,23 +1120,20 @@ function nearestExistingPath(pathValue) {
 }
 
 /**
- * Confirm a PDF destination is lexically and canonically inside its workspace.
- * Resolving the nearest existing ancestor catches output directories that are
- * symlinks to another location before Chromium writes through them.
+ * Canonicalize existing or future PDF destinations through their nearest existing
+ * ancestor. Containment and manifest paths use the same representation so path
+ * aliases agree, while symlinks leaving the canonical workspace remain blocked.
  */
-export function isWorkspaceOutputPath(pathValue, rootDir = currentWorkspaceRoot()) {
-  const root = resolve(rootDir);
+function canonicalOutputPath(pathValue) {
   const candidate = resolve(pathValue);
-  const lexical = relative(root, candidate);
-  if (lexical === '' || lexical === '..' || lexical.startsWith(`..${sep}`) || isAbsolute(lexical)) {
-    return false;
-  }
+  const anchor = nearestExistingPath(candidate);
+  return resolve(realpathSync(anchor), relative(anchor, candidate));
+}
 
+export function isWorkspaceOutputPath(pathValue, rootDir = currentWorkspaceRoot()) {
   try {
-    const canonicalRoot = realpathSync(root);
-    const canonicalAnchor = realpathSync(nearestExistingPath(candidate));
-    const canonical = relative(canonicalRoot, canonicalAnchor);
-    return canonical === '' || (canonical !== '..' && !canonical.startsWith(`..${sep}`) && !isAbsolute(canonical));
+    const rel = relative(realpathSync(rootDir), canonicalOutputPath(pathValue));
+    return rel !== '' && rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel);
   } catch {
     return false;
   }

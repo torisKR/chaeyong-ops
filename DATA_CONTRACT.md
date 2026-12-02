@@ -197,3 +197,44 @@ When resolved, all User Layer files/directories (e.g. `cv.md`, `config/profile.y
 - **Write Resolution:** All writes (including merge operations and first-run creation) target the canonical location `{DATA_ROOT}/data/applications.md`.
 
 
+
+### Offline Korean documents
+
+`documents.mjs` and the `/documents` web screen use `documents-service.mjs` with
+no AI provider or agent CLI. Explicitly confirmed document records live under
+`documents` in `{DATA_ROOT}/config/profile.yml` (schema version 1): `candidate`,
+`skills`, `experiences`, `projects`, and `education`. The writer preserves other
+profile keys, requires the last-read revision, backs up existing bytes, and
+renames a temporary file atomically. YAML comments remain in the backup.
+
+Records have stable IDs and a `confirmed` flag. Importing `cv.md` only proposes
+unconfirmed structured records. Project contributions additionally reference an
+exact quote containing the project name and the rendered role from `cv.md` or `article-digest.md`.
+Intake PDFs are never used as a source by this service. User-selected PNG/JPEG/
+WebP assets may be read from `documents/images/`, referenced by server-issued
+IDs, and embedded in portfolio HTML/PDF without network requests.
+
+Kinds are `resume`, `portfolio`, `career-description`, and
+`employment-certificate-draft`. Generation accepts record IDs, template and
+certificate field selection; it accepts no output paths, commands or raw HTML.
+Completed bundles live in `output/documents/{content-id}/` with `document.html`,
+`document.pdf`, and `record.json`. Publication is an atomic directory rename
+following rendering and validation. Identical output reuses the same verified
+bundle. A failure never replaces a previous bundle. These documents never
+change the application tracker or `data/pdf-index.tsv`.
+
+`record.json` records completion, template, source-profile revision, page count,
+artifact hashes and overlap warnings. `data/document-locks/` contains temporary
+exclusive generation locks; an interrupted process may leave a lock, which
+fails closed with an explicit busy error rather than publishing a partial file.
+Certificate drafts always display “발급기관 검토용 초안”; they contain no invented
+dates, signature, seal or certificate number. Only selected facts are printed.
+
+CLI: `node documents.mjs help`. `profile` prints `{data, revision}`; edit that
+JSON and use `save --input file.json`. `preview --kind resume` prints HTML;
+`generate --kind resume` saves the bundle. ID lists use comma-separated
+`--experiences`, `--projects`, `--education`; omission selects all, an empty
+value selects none. `--fields company,period,role` controls certificate fields.
+`show --id ID --format pdf` streams the artifact; `list` shows completed records.
+The web screen uses the existing private local session and offers the same
+selection, editing, preview and downloads. No application is submitted.

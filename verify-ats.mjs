@@ -58,7 +58,8 @@ const ATS_SAFE_FONTS = new Set([
   'hiragino sans', 'hiragino kaku gothic pron', 'yu gothic', 'yugothic',
   'noto sans cjk jp', 'noto sans jp', 'meiryo', 'ms pgothic', 'pingfang sc',
   'hiragino sans gb', 'microsoft yahei', 'noto sans cjk sc', 'noto sans sc',
-  'source han sans sc',
+  'source han sans sc', 'noto sans kr', 'noto sans cjk kr', 'malgun gothic',
+  '맑은 고딕', 'apple sd gothic neo', '나눔고딕', 'nanumgothic',
 ]);
 
 // Generic CSS families — always valid, never "non-standard", so skip them.
@@ -258,8 +259,9 @@ function gradeFor(score) {
  * @returns {{score:number, grade:string, issues:{severity:string,message:string}[], keywordCoverage:null|{total:number,found:number,percent:number,missing:string[]}}}
  */
 function auditAts(html, opts = {}) {
+  html = html.replace(/<!--[\s\S]*?-->/g, ' ');
   const text = extractVisibleText(html);
-  const css = extractStyleText(html);
+  const css = extractStyleText(html).replace(/\/\*[\s\S]*?\*\//g, ' ');
   const inlineStyles = extractInlineStyles(html);
   // Every place a CSS declaration can live, so equivalent evasions are caught
   // whether the rule sits in a <style> block or an inline style attribute.
@@ -277,18 +279,18 @@ function auditAts(html, opts = {}) {
   }
 
   // 2. Standard section headings.
-  const headingBlob = extractHeadings(html).join(' | ');
+  const headingBlob = extractHeadings(stripNonContentRegions(html)).join(' | ');
   const required = [
-    { name: 'Experience', re: /experience|work history|employment/ },
-    { name: 'Education', re: /education|academic/ },
-    { name: 'Skills', re: /skills|competenc|proficienc/ },
+    { name: 'Experience', re: /experience|work history|employment|경력|경험|재직/ },
+    { name: 'Education', re: /education|academic|학력|교육/ },
+    { name: 'Skills', re: /skills|competenc|proficienc|기술|역량/ },
   ];
   const missing = [];
   for (const s of required) {
     if (s.re.test(headingBlob)) score += 5;
     else missing.push(s.name);
   }
-  const bonus = [/summary|profile|objective/, /projects/, /certificat|licenses/]
+  const bonus = [/summary|profile|objective|소개|요약/, /projects|프로젝트/, /certificat|licenses|자격/]
     .filter(re => re.test(headingBlob)).length;
   score += Math.min(5, bonus * 2);
   if (missing.length) {
@@ -350,7 +352,7 @@ function auditAts(html, opts = {}) {
 
   // 5. No CV text baked into images.
   let imageScore = WEIGHTS.images;
-  const imgs = [...html.matchAll(/<img\b[^>]*>/gi)].map(m => m[0]);
+  const imgs = [...stripNonContentRegions(html).matchAll(/<img\b[^>]*>/gi)].map(m => m[0]);
   const contentImgs = imgs.filter(tag => !/class\s*=\s*(?:"[^"]*\bcv-photo\b[^"]*"|'[^']*\bcv-photo\b[^']*')/i.test(tag));
   if (contentImgs.length > 0 && text.length < TEXT_LOW_WITH_IMG) {
     imageScore = 0;
@@ -363,10 +365,22 @@ function auditAts(html, opts = {}) {
 
   // 6. Standard, embeddable fonts. Scan both <style> blocks and inline styles so
   // an inline font-family is scored the same as one in a stylesheet.
+  const variables = new Map();
+  for (const blob of styleBlobs) for (const m of blob.matchAll(/(--[\w-]+)\s*:\s*([^;{}]+)/g)) variables.set(m[1], m[2]);
+  // Resolve nested custom properties and fallbacks; cycles/missing values stay
+  // visible as an unsafe font rather than silently passing the audit.
+  function expandFonts(value, seen = new Set()) {
+    if (seen.size > 20) return 'unresolved-css-variable';
+    return value.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*))?\)/g, (_all, key, fallback) => {
+      if (seen.has(key)) return 'unresolved-css-variable';
+      const next = variables.get(key) ?? fallback;
+      return next === undefined ? 'unresolved-css-variable' : expandFonts(next, new Set([...seen, key]));
+    });
+  }
   const families = new Set();
   for (const blob of styleBlobs) {
     for (const m of blob.matchAll(/font-family\s*:\s*([^;{}]+)/gi)) {
-      for (const raw of m[1].split(',')) {
+      for (const raw of expandFonts(m[1]).split(',')) {
         const fam = raw.replace(/['"]/g, '').trim().toLowerCase();
         if (fam && !GENERIC_FAMILIES.has(fam)) families.add(fam);
       }
